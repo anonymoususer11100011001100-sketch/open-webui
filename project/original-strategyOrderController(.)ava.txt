@@ -1,0 +1,67 @@
+@RestController
+public class StrategyOrderController implements StrategyOrderManagementV1AApi { 
+
+private StrategyOrderService strategyOrderService; 
+
+private modelMapper modelMapper; 
+
+public StrategyOrderController(StrategyOrderService strategyOrderService, ModelMapper modelMapper){ 
+	this.strategyOrderService = strategyOrderService; 
+	this.modelMapper = modelMapper; 
+}
+
+@Override
+@PreAuthorize("hasPermission(#strategyOrders, '" + CREATE_ORDERS + "'))
+public ResponseEntity<Set<Order>> postStrategyOrdersV1(Set<StrategyOrder> strategyOrders){
+Set<WorkflowOrderEntry> workflowOrderEntries = StrategyOrders.stream()
+	.flatMap(so - so.getInstruments().stream())
+	.map( i -> this.modelMapper.map(i, WorkflowOrderEntry.class))
+	.collect(Collecctors.toSet());
+workflowOrderEntries.forEach( woe -> {
+	if (StringUtils.hasText(woe.getStrategyName()) && Objects.isNull(woe.getContingent())) { 
+		woe.setContingent(false);
+	}
+});
+
+Set<WorkflowOrder> workflowOrders = strategyOrderService.createOrReplace(workflowOrderEntries);
+Set<Order> orders - buildOrders(strategyOrders, workflowOrders);
+	return new ResponseEntity<>(orders,Httpstatus.CREATED);
+}
+
+@Override
+@PreAuthorize("hasPermission(#strategyOrders, '" + VIEW_ORDERS + "'))
+public responseEntity<List<Draftorder>> getStrategyOrdersV1(
+	@RequestParam(required = false) Set<Long> portfolioIds) {
+	Set<com.co.macs.stratom.domain.ews.DraftOrder> draftOrders = this.strategyOrderService.getAllDraftOrders();
+        List<DraftOrder> result = draftOrders.stream()
+		.map(draftOrder -> this.modelMapper.map(draftOrder, DraftOrder.class))
+		.toList();
+	return new ResponseEntity<>(result, HttpStatus.OK);
+}
+
+
+private Set<order> buildOrders(Set<StrategyOrder> strategyOrders, Set<WorkflowOrder> workflowOrders){
+Set<Order> orders = new HashSet<>();
+strategyOrders.stream().forEach(strategyOrder -> {
+	Set<WorkflowOrder>matchingWorkflowOrders = workflowOrders.stream()
+	.filter(wo -> Orders.matches(wo,strategyOrder))
+	.collect(Collectors.collectingAndThen(Collectors.toSet(), wos _> {
+	if(!ollectionUtils.isEmpty(wos)){
+	workflowOrders.removeAll(wos);
+	}
+return wos;
+}));
+if(!CollectionUtils.isEmpty(matchingWorkflowORders)){
+	Order order = new Order();
+	matchingWorkflowOrders.forEach(wo -> {
+	Instrument instrumnet = this.modelMapper.map(wo, Instrument.class);
+	Instrument.addInstructionsItem(this.modelMapper.mao(wo, Instruction.class));
+	order.addTradeOrderInstrumentsItem(instrument);
+	});
+	orders.add(order);
+}
+});
+return orders;
+}
+}
+

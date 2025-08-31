@@ -1,0 +1,3 @@
+public interface DraftOrderRetrievalClient {
+	Set<DraftOrder> retrieveDraftOrders();
+}

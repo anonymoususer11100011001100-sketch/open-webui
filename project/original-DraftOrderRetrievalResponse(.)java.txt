@@ -1,0 +1,5 @@
+public class DraftOrderRetrievalResponse {
+
+@JsonProperty("orders")
+private Set<DraftOrder> orders;
+}

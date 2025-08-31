@@ -1,0 +1,65 @@
+@Component
+public class DefaultStrategyOrderService implements strategyOrderService {
+
+private final IpaGatewayClient ipaGatewayClient;
+private final DraftOrderRetrievalClient draftOrderRetrievalClient
+private final DraftOrderDeletionClient draftOrderDeletionClient;
+private static final Logger LOGGER = LoggerFatory.getLogger(DefaultStrategyOrderService.class);
+
+public DefaultStrategyOrderSerice(
+	IpaGatewayClient ipaGatewayClient,
+	DraftOrderRetrievalClient draftOrderRetrievalClient,
+	DraftOrderDeletionClient draftOrderDeletionClient) {
+ 	this.ipaGatewayClient = ipaGatewayClient;
+	this.draftOrderRetrievalClient = draftOrderRetrievalClient;
+	this.draftOrderDeletionClient = draftOrderDeletionClient;
+}
+
+
+@Override
+public Set<WorkflowOrder> createOrReplace(Set<WorkflowOrderEntry> workflowOrderEntries) {
+Set<DraftOrder> draftOrders =  this.draftOrderRetrievalClient.retrieveDraftOrders();
+if(CollectionUtils.isEmpty(draftOrders)) {
+return this.create(workflowOrderEntries);
+}
+Set<DraftOrder> equivelentDraftOrders = getEquivelentDratOrders(workflowOrderEntries, draftOrders);
+this.draftOrderDeletionClient.delete(new DraftOrderDeletioNRequest(
+equivelentDraftOrders.stream().map(DraftOrder::getOrderId).collet(Collectors.toSet())));
+return create(workflowOrderEntries);
+}
+
+private Set<WorkflowOrder> create(Set<WorkflowOrderEntry> workflowOrderEntries) {
+return this.ipaGatewayClient.create( new WorkflowOrderEntryRequest(
+	WorkflowOrderEntrySource.GAMMA_TRADER.name(), Boolean.TRUE, workflowOrderEntries));
+}
+
+public Set<DraftOrder> getAllDraftOrders(){
+try {
+	return this.draftOrderRetrievalClient.retrieveDraftOrders();
+} catch (DraftOrderApiClientAccessException e) {
+	// Users may nt have EWS Access, catching exception and returning empty set to cover future use case
+	// where user has acces to alphabet, but not ews
+	LOGGER.error("Error retrieving draft orders", e);
+	return Colletions.emptySet();
+	}
+}
+
+private Set<DraftOrder> getEquivelentDraftOrders(
+Set<WorkflowOrderEntry> workflowOrderEntries, Set<DraftOrder> draftOrders) {
+Set<DraftOrder> existingDraftOrders = new HashSet<>();
+workflowOrderEntries.stream().forEach( entry -> {
+Set<DraftOrder> matches =  draftOrders.stream()
+	.filter(draftOrder -> Orders.matches(draftOrder, entry))
+	.collect(Collectors.collectingAndThen(Collectors.toSet(), dos -> {
+	if(!CollectionUtils.isEmpty(dos)) {
+	draftOrders.removeAll(dos);
+	}
+	return dos;
+	}));
+	if(!CollectionUtils.isEmpty(matches)) {
+	existingDraftOrders.addAll(matches);
+	}
+	});
+return existingDraftOrders;
+}
+}

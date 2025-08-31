@@ -1,0 +1,10 @@
+{
+  "iframes": [
+    {
+      "name": "Search files",
+      "url": "http://localhost:5173",
+      "icon": "🔎",
+      "sidebar": true
+    }
+  ]
+}

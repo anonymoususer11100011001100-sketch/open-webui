@@ -1,0 +1,19 @@
+{
+  "extensions": [
+    {
+      "id": "code-search-ui",
+      "path": "code-search-ui.json",
+      "name": "Code Search UI",
+      "sidebar": true,
+      "url": "http://code-search-ui:80",
+      "icon": "🔎"
+    },
+    {
+      "id": "code-search",
+      "path": "code-search.py",
+      "name": "Code Search",
+      "is_chat": true,
+      "description": "Search your indexed project files by keyword and return formatted results."
+    }
+  ]
+}

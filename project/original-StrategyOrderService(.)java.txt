@@ -1,0 +1,7 @@
+
+public interface StrategyOrderService {
+
+Set<WorkflowOrder> createOrReplace(Set<WorkflowOrderEntry> workflowOrderEntries);
+
+Set<DraftOrder> getAllDraftOrders();
+}

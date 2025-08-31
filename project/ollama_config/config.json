@@ -1,0 +1,27 @@
+{
+  "defaults": {
+    "temperature": 0.25,
+    "top_p": 0.9,
+    "repeat_penalty": 1.15,
+    "frequency_penalty": 0.2,
+    "presence_penalty": 0.0,
+    "num_ctx": 4096,
+    "num_batch": 64,
+    "num_thread": "auto",
+    "num_gpu": 100,
+    "keep_alive": "15m",
+    "use_mmap": true,
+    "use_mlock": false
+  },
+  "models": {
+    "qwen2.5-coder:7b": {
+      "system": "You are my local coding assistant. If the user asks about source code, ALWAYS call the tool `search_code` with the query text. Return results as markdown with code blocks."
+    },
+    "llama3.1:8b-instruct": {
+      "system": "You are my reasoning assistant. Maintain consistent structure across turns, summarize assumptions, and keep responses succinct."
+    },
+    "codellama:7b-instruct": {
+      "system": "When editing code, always output the filename, the function/method touched, and add inline comments marking the change."
+    }
+  }
+}

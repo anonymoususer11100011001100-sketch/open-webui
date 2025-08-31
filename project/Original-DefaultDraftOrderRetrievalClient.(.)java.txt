@@ -1,0 +1,51 @@
+@Component
+
+public class EwsDraftOrderRetrievalClient implements DraftOrderRetrievalClient {
+	
+	private static final String RDERS_PATH = "/v3/orders/compact";
+
+	@Value(value="$ews.draft.order.service.url}")
+	private String baseUrl;
+
+	@Value(value="$ews.draft.order.field.set.param}")
+	private String fieldSetParam;
+
+	@Value(value="$ews.draft.order.field.sets}")
+	private String fieldSets;
+
+	private final FRFOAuth2RestTemplate frfoAuth2RestTemplate;
+
+	public EwsDraftOrderRetrievalClient(FRFOAuth2RestTemplate frfoAuth2RestTemplate) {
+		this.frfoAuth2RestTemplate = frfoAuth2RestTemplate;
+	}
+
+	@Override
+	public Set<DraftOrder> retrieveDraftOrders() {
+	
+	URI uri = UriComponentsBuilder.fromUriString(this.baseUrl)
+			.path(ORDERS_APTH)
+			.queryParam(this.fieldSetParam, this.fieldSets)
+			.build()
+			.toUri();
+	RequestEntity<Void> request = RequestEntity.get(uri)
+		.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+		.build();
+
+	ResponseEntity<DraftOrderRetrievalResponse> response = null;
+
+	try {
+		response = this.frfoAuth2RestTemplate.exchange(
+			request, new ParamaterizedTypeReference<DraftOrderRetrievalResponse>() {});
+	} catch (Forbidden | Unauthorized e) {
+		throw new DraftOrderApiClientAccessException(e.getResponseBodyAsString());
+	} catch (RestClientResponseException e) {
+		throw new DraftOrderApiClientAccessException(e.getResponseBodyAsString());
+	}
+
+	DraftOrderRetrievalResponse responseBody = response.getBody()
+	return responseBody != null && responseBody.getOrders() != null ? responseBody.getOrders() : new HashSet<>();
+	}
+}
+	
+
+	

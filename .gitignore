@@ -1,0 +1,39 @@
+# --- Node.js ---
+node_modules/
+code-search-ui/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+
+# --- Build outputs ---
+dist/
+build/
+*.log
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+.env
+
+# --- IDE / Editor ---
+.vscode/
+.idea/
+*.swp
+
+# --- Data / Models ---
+all-MiniLM-L6-v2/
+searxng/
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+
+# --- Keep these tracked ---
+# (so your extension & UI sources are committed)
+!code-search-ui/
+!code-search/
